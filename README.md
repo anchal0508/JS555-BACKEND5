@@ -2,8 +2,8 @@
 
 REST API backend built with Node.js, Express, and Sequelize. This handles authentication, database operations, payment verification, email notifications, and request validation for the frontend application.
 
-- **Live App:** https://abcrob.in
-- **Frontend Repo:** https://github.com
+- **Live App:** https://project.abcrob.in/profile
+- **Frontend Repo:** https://github.com/anchal0508/JS555-FRONTEND
   
  
 
