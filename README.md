@@ -5,8 +5,7 @@ REST API backend built with Node.js, Express, and Sequelize. This handles authen
 - **Live App:** https://abcrob.in
 - **Frontend Repo:** https://github.com
   
-Live App: https://abcrob.in  
-Frontend Repo: https://github.com
+ 
 
 ## Architecture & Key Features
 
