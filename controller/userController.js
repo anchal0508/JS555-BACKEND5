@@ -79,7 +79,8 @@ const logout = async (req, res, next) => {
         res.clearCookie('token', {
             httpOnly: true,
             secure: isProduction,
-            sameSite: isProduction ? 'none' : 'lax',
+            sameSite: 'lax', 
+            domain: '.abcrob.in',
         })
         return res.status(200).json({
             success: true,
