@@ -23,7 +23,7 @@ const getMe = async (req, res, next) => {
     try {
         if (!req.user) {
             const error = new Error("User not found, Please login again");
-            error.statuCode = 404;
+            error.statusCode = 404;
             throw error;
         }
 
