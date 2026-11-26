@@ -53,7 +53,9 @@ const login = async (req, res, next) => {
         res.cookie('token', token, {
             httpOnly: true,
             secure: isProduction,
-            sameSite: isProduction ? 'none' : 'lax',
+            // sameSite: isProduction ? 'none' : 'lax',
+            sameSite: 'lax', // using same site to avoid third party cookie issue ( will not be third party cookie now)
+            domain: '.abcrob.in',
             maxAge: 24 * 60 * 60 * 1000 // 1d
         })
 
