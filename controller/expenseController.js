@@ -1,5 +1,6 @@
 const { Expenses } = require('../models/index');
 const { addNewExpense, fetchAllexpenses, categorizedData } = require('../services/expenseServices');
+const { predictExpenseCategory } = require('../services/geminiService');
 
 const addexpense = async (req, res, next) => {
     try {
@@ -48,20 +49,41 @@ const getReport = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             message: "Data Fetched successfully...",
-            expCategorisedDetail : response
+            expCategorisedDetail: response
         });
-                
+
     }
-        catch (error) {
-            console.log(error);
-            next(error);
-        }
+    catch (error) {
+        console.log(error);
+        next(error);
+    }
+}
+
+const predictCategory = async (req, res, next) => {
+  try {
+    const { description } = req.body;
+
+    if (!description || description.trim().length < 2) {
+      return res.status(200).json({ success: true, category: '' });
     }
 
-    module.exports = {
-        addexpense,
-        deleteExpense,
-        updateExpense,
-        getAllExpenses,
-        getReport
-    }
+    const category = await predictExpenseCategory(description);
+
+    return res.status(200).json({
+      success: true,
+      category
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+module.exports = {
+    addexpense,
+    deleteExpense,
+    updateExpense,
+    getAllExpenses,
+    getReport,
+    predictCategory
+}

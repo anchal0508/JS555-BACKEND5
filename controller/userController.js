@@ -7,7 +7,7 @@ const addUser = async (req, res, next) => {
         const { name, email, phone, password, role } = req.body;
 
         const response = await addNewUser({ name, email, phone, password, role });
-
+        
         return res.status(201).json({
             success: true,
             message: "User has been registered successfully...!",
@@ -53,9 +53,9 @@ const login = async (req, res, next) => {
         res.cookie('token', token, {
             httpOnly: true,
             secure: isProduction,
-            // sameSite: isProduction ? 'none' : 'lax',
-            sameSite: 'lax', // using same site to avoid third party cookie issue ( will not be third party cookie now)
-            domain: '.abcrob.in',
+            sameSite: isProduction ? 'none' : 'lax',
+            // sameSite: 'lax', // using same site to avoid third party cookie issue ( will not be third party cookie now)
+            // domain: '.abcrob.in',
             maxAge: 24 * 60 * 60 * 1000 // 1d
         })
 
@@ -79,8 +79,8 @@ const logout = async (req, res, next) => {
         res.clearCookie('token', {
             httpOnly: true,
             secure: isProduction,
-            sameSite: 'lax', 
-            domain: '.abcrob.in',
+            sameSite: isProduction ? 'none': 'lax', 
+            // domain: '.abcrob.in',
         })
         return res.status(200).json({
             success: true,
@@ -95,6 +95,4 @@ module.exports = {
     getMe,
     login,
     logout,
-
-
 }

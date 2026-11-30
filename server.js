@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const app = express();
-app.set('trust proxy', 1);
+// app.set('trust proxy', 1); // generally used to allow cookies
 const cors = require('cors');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');

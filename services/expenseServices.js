@@ -1,7 +1,13 @@
 const { Op } = require('sequelize');
 const { Expenses, sequelize, User } = require('../models/index');
+const { predictExpenseCategory } = require('./geminiService');
 
 const addNewExpense = async ({ infoOf, description, amount, date, category, currUserId }) => {
+
+    const finalCategory = infoOf === 'SALARY' 
+  ? 'Salary' : (category?.trim() ? category.trim() : await predictExpenseCategory(description));
+
+
     const amountInt = Number(amount);
 
     // find recent row
@@ -30,7 +36,7 @@ const addNewExpense = async ({ infoOf, description, amount, date, category, curr
         description,
         amount: amountInt,
         date,
-        category,
+        category: finalCategory,
         userId: currUserId,
         totalExp: updatedTotalExp,
         totalIncome: updatedTotalIncome
@@ -89,20 +95,20 @@ const fetchAllexpenses = async ({ currUserId, page, limit, search }) => {
     const topThreeLeader = await Expenses.findAll({
         attributes: [
             'userId',
-            [sequelize.fn('SUM', sequelize.col('amount')), 'totalAmount']
+            [sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'totalAmount']
         ],
         include: [
             {
                 model: User,
                 as: 'User',
-                attributes: ['name'],
+                attributes: ['id','name'],
             }
         ],
         where: {
             infoOf: 'EXPENSE'
         },
         group: ['Expenses.userId', 'User.id', 'User.name'],
-        order: [[sequelize.literal('"totalAmount"'), 'DESC']],
+        order:[[sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'DESC']],
         limit: 3,
         raw: true,
         nest: true

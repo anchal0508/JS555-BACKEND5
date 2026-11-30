@@ -13,7 +13,7 @@ const addExpenseSchema = z.object({
 
     category: z
         .string()
-        .min(1, 'Please check category is required'),
+        .optional(),
 
     amount: z
         .string()
