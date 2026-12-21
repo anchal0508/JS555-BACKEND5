@@ -160,13 +160,7 @@ const removeExpAndUpdate = async ({ id, currUserId }) => {
 
     const subsequentRowsCondition = {
         userId: currUserId,
-        [Op.or]: [
-            { date: { [Op.gt]: date } },
-            {
-                date: date,
-                id: { [Op.gt]: expenseToDelete.id }
-            }
-        ]
+        id: { [Op.gt]: expenseToDelete.id }
     };
 
     if (isExpense) {
