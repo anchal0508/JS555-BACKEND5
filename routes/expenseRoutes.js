@@ -8,7 +8,7 @@ const { predictCategory } = require('../controller/expenseController');
 
 
 router.post('/addexp', auth, validation(addExpenseSchema), addexpense);
-router.delete('/delete/:id', auth, deleteExpense);
+router.delete('/delete-exp/:id', auth, deleteExpense);
 router.put('/update/:id', auth, updateExpense);
 router.get('/get-all-exp', auth, getAllExpenses);
 router.get('/get-cat-report', auth, getReport);

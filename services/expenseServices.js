@@ -4,8 +4,8 @@ const { predictExpenseCategory } = require('./geminiService');
 
 const addNewExpense = async ({ infoOf, description, amount, date, category, currUserId }) => {
 
-    const finalCategory = infoOf === 'SALARY' 
-  ? 'Salary' : (category?.trim() ? category.trim() : await predictExpenseCategory(description));
+    const finalCategory = infoOf === 'SALARY'
+        ? 'Salary' : (category?.trim() ? category.trim() : await predictExpenseCategory(description));
 
 
     const amountInt = Number(amount);
@@ -101,14 +101,14 @@ const fetchAllexpenses = async ({ currUserId, page, limit, search }) => {
             {
                 model: User,
                 as: 'User',
-                attributes: ['id','name'],
+                attributes: ['id', 'name'],
             }
         ],
         where: {
             infoOf: 'EXPENSE'
         },
         group: ['Expenses.userId', 'User.id', 'User.name'],
-        order:[[sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'DESC']],
+        order: [[sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'DESC']],
         limit: 3,
         raw: true,
         nest: true
@@ -144,9 +144,62 @@ const categorizedData = async (currUserId) => {
 }
 
 
+const removeExpAndUpdate = async ({ id, currUserId }) => {
+    const expenseToDelete = await Expenses.findOne({
+        where: {
+            id: id,
+            userId: currUserId
+        }
+    });
+
+    if (!expenseToDelete) return false;
+
+    const { amount, infoOf } = expenseToDelete;
+    const numAmount = Number(amount);
+    const isExpense = infoOf?.toLowerCase() === 'expense';
+
+    const subsequentRowsCondition = {
+        userId: currUserId,
+        [Op.or]: [
+            { date: { [Op.gt]: date } },
+            {
+                date: date,
+                id: { [Op.gt]: expenseToDelete.id }
+            }
+        ]
+    };
+
+    if (isExpense) {
+        await Expenses.decrement('totalExp', {
+            by: numAmount,
+            where: subsequentRowsCondition
+        });
+        await Expenses.increment('totalIncome', {
+            by: numAmount,
+            where: subsequentRowsCondition
+        });
+    }
+    else {
+
+        await Expenses.decrement('totalIncome', {
+            by: numAmount,
+            where: subsequentRowsCondition
+        });
+    }
+
+    const deleteCount = await Expenses.destroy({
+        where: {
+            id: id,
+            userId: currUserId
+        }
+    });
+    
+    return deleteCount > 0;
+}
 
 module.exports = {
     addNewExpense,
     fetchAllexpenses,
     categorizedData,
+    removeExpAndUpdate
 };

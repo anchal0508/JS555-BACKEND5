@@ -1,5 +1,5 @@
 const { Expenses } = require('../models/index');
-const { addNewExpense, fetchAllexpenses, categorizedData } = require('../services/expenseServices');
+const { addNewExpense, fetchAllexpenses, categorizedData, removeExpAndUpdate } = require('../services/expenseServices');
 const { predictExpenseCategory } = require('../services/geminiService');
 
 const addexpense = async (req, res, next) => {
@@ -18,7 +18,27 @@ const addexpense = async (req, res, next) => {
 }
 
 const deleteExpense = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const currUserId = req.user.id;
+        const isDeleted = await removeExpAndUpdate({ id, currUserId });
 
+        if (!isDeleted) {
+            return res.status(404).json({
+                success: false,
+                message: "Expense not found or Unauthorized!"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Expense Deleted Successfully!"
+        });
+
+    } catch (error) {
+        console.log(error.message);
+        next(error);
+    }
 }
 
 const updateExpense = async (req, res, next) => {
@@ -60,22 +80,22 @@ const getReport = async (req, res, next) => {
 }
 
 const predictCategory = async (req, res, next) => {
-  try {
-    const { description } = req.body;
+    try {
+        const { description } = req.body;
 
-    if (!description || description.trim().length < 2) {
-      return res.status(200).json({ success: true, category: '' });
+        if (!description || description.trim().length < 2) {
+            return res.status(200).json({ success: true, category: '' });
+        }
+
+        const category = await predictExpenseCategory(description);
+
+        return res.status(200).json({
+            success: true,
+            category
+        });
+    } catch (error) {
+        next(error);
     }
-
-    const category = await predictExpenseCategory(description);
-
-    return res.status(200).json({
-      success: true,
-      category
-    });
-  } catch (error) {
-    next(error);
-  }
 };
 
 
