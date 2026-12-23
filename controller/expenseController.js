@@ -1,5 +1,5 @@
 const { Expenses } = require('../models/index');
-const { addNewExpense, fetchAllexpenses, categorizedData, removeExpAndUpdate } = require('../services/expenseServices');
+const { updateExpAndRecalculate, addNewExpense, fetchAllexpenses, categorizedData, removeExpAndUpdate } = require('../services/expenseServices');
 const { predictExpenseCategory } = require('../services/geminiService');
 
 const addexpense = async (req, res, next) => {
@@ -42,8 +42,38 @@ const deleteExpense = async (req, res, next) => {
 }
 
 const updateExpense = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const currUserId = req.user.id;
+    const { infoOf, description, amount, date, category } = req.body;
 
-}
+    const updatedRecord = await updateExpAndRecalculate({
+      id,
+      currUserId,
+      infoOf,
+      description,
+      amount,
+      date,
+      category,
+    });
+
+    if (!updatedRecord) {
+      return res.status(404).json({
+        success: false,
+        message: 'Expense not found or Unauthorized!',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Expense Updated Successfully!',
+      data: updatedRecord,
+    });
+  } catch (error) {
+    console.log('Update Error:', error.message);
+    next(error);
+  }
+};
 
 const getAllExpenses = async (req, res, next) => {
     try {

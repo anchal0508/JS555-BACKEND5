@@ -191,9 +191,81 @@ const removeExpAndUpdate = async ({ id, currUserId }) => {
     return deleteCount > 0;
 }
 
+
+const updateExpAndRecalculate = async ({
+    id,
+    currUserId,
+    infoOf,
+    description,
+    amount,
+    date,
+    category
+}) => {
+    const existingRecord = await Expenses.findOne({
+        where: { id, userId: currUserId }
+    });
+
+    if (!existingRecord) return null;
+
+    const oldAmount = Number(existingRecord.amount);
+    const oldIsExpense = existingRecord.infoOf?.toUpperCase() === 'EXPENSE';
+
+    const newInfoOf = (infoOf ?? existingRecord.infoOf).toUpperCase();
+    const newAmount = amount !== undefined ? Number(amount) : oldAmount;
+    const newIsExpense = newInfoOf === 'EXPENSE';
+
+    const finalCategory = newInfoOf === 'SALARY'
+        ? 'Salary'
+        : (category?.trim() || existingRecord.category);
+
+    // Old value effect calculation
+    const oldExpEffect = oldIsExpense ? oldAmount : 0;
+    const oldIncomeEffect = oldIsExpense ? -oldAmount : oldAmount;
+
+    // new vlue effect calculate
+    const newExpEffect = newIsExpense ? newAmount : 0;
+    const newIncomeEffect = newIsExpense ? -newAmount : newAmount;
+
+    // Net difference  (New - old)
+    const expDiff = newExpEffect - oldExpEffect;
+    const incomeDiff = newIncomeEffect - oldIncomeEffect;
+
+    // Current and next rows
+    const rowsToUpdateCondition = {
+        userId: currUserId,
+        id: { [Op.gte]: existingRecord.id }
+    };
+
+    if (expDiff !== 0) {
+        await Expenses.increment('totalExp', {
+            by: expDiff,
+            where: rowsToUpdateCondition
+        });
+    }
+
+    if (incomeDiff !== 0) {
+        await Expenses.increment('totalIncome', {
+            by: incomeDiff,
+            where: rowsToUpdateCondition
+        });
+    }
+
+    // 5. Current row update
+    await existingRecord.update({
+        infoOf: newInfoOf,
+        description: description ?? existingRecord.description,
+        amount: newAmount,
+        date: date ?? existingRecord.date,
+        category: finalCategory
+    });
+
+    return existingRecord;
+};
+
 module.exports = {
     addNewExpense,
     fetchAllexpenses,
     categorizedData,
-    removeExpAndUpdate
+    removeExpAndUpdate,
+    updateExpAndRecalculate
 };
