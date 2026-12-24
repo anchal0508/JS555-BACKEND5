@@ -53,8 +53,11 @@ app.use(cookieParser());    // keep it here, to get cookie once the object's dat
 
 const userRoutes = require('./routes/userRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+
 app.use('/api/users', userRoutes);
 app.use('/api/expenses', expenseRoutes);
+app.use('/api/payments', paymentRoutes);
 
 
 

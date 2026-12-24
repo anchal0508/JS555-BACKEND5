@@ -12,11 +12,17 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       // define association here
       User.hasMany(models.Expenses, {
-          foreignKey: 'userId',
-          as: 'Expenses',
-          onDelete: 'CASCADE',
-          onUpdate: 'CASCADE',
-      })
+        foreignKey: 'userId',
+        as: 'Expenses',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+      });
+      User.hasMany(models.Order, {
+        foreignKey: 'userId',
+        as: 'orders',
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      });
     }
   }
   User.init({
@@ -34,7 +40,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
       validate: {
-        isEmail: {msg: "Please enter a valid email address"}
+        isEmail: { msg: "Please enter a valid email address" }
       },
       unique: true
     },
